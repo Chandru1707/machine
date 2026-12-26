@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Challan Filling Machine — Self-Service Machine</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body>
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28">
+          <circle cx="18" cy="18" r="16" fill="#0b3d91" />
+          <circle cx="18" cy="18" r="6" fill="#ffffff" />
+          <rect x="16.5" y="18" width="3" height="16" fill="#ffffff" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" data-i18n="brandTitle">Bank Challan Filling Machine</div>
+        <div class="brand-sub" id="headerBankName">State Bank Self-Service · Automated Challan System</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Main navigation" style="display:none;"></nav>
+
+    <div class="header-badges">
+      <div class="lang-switch" role="group" aria-label="Select language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+        <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+      </div>
+      <button type="button" class="voice-toggle" id="btnVoiceToggle" title="Toggle voice instructions">
+        <span class="voice-icon">🔊</span>
+        <span class="voice-label">Voice ON</span>
+      </button>
+      <a href="/admin" class="admin-link-btn" title="Bank Staff & Admin Portal">
+        <span>🔒</span>
+        <span>Admin</span>
+      </a>
+      <span class="clock" id="liveClock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ======================================================
+         VIEW 1: 7-STEP TOUCHSCREEN KIOSK MACHINE
+         ====================================================== -->
+    <section id="view-kiosk" class="view active">
+      <!-- 7-Step Progress Strip matching the project diagram -->
+      <div class="stepper-card no-print">
+        <div class="stepper" id="kioskStepper">
+          <div class="step-item active" data-step="1">
+            <span class="step-num">1</span>
+            <span class="step-label" data-i18n="step1Short">Scan Passbook</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="2">
+            <span class="step-num">2</span>
+            <span class="step-label" data-i18n="step2Short">Account Found</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="3">
+            <span class="step-num">3</span>
+            <span class="step-label" data-i18n="step3Short">Fetch Details</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="4">
+            <span class="step-num">4</span>
+            <span class="step-label" data-i18n="step4Short">Select Type</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="5">
+            <span class="step-num">5</span>
+            <span class="step-label" data-i18n="step5Short">Enter Amount</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="6">
+            <span class="step-num">6</span>
+            <span class="step-label" data-i18n="step6Short">Generated</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="7">
+            <span class="step-num">7</span>
+            <span class="step-label" data-i18n="step7Short">Print &amp; Submit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kiosk Touchscreen Bezel -->
+      <div class="kiosk-shell">
+        <div class="kiosk-screen">
+          <!-- Speaker Instruction Bar inside Kiosk (hidden per layout preference) -->
+          <div class="speaker-bar no-print hidden">
+            <div class="speaker-bar-lang">
+              <span>🌐</span>
+              <button type="button" class="lang-chip lang-btn active" data-lang="en">English</button>
+              <button type="button" class="lang-chip lang-btn" data-lang="ta">தமிழ்</button>
+              <button type="button" class="lang-chip lang-btn" data-lang="hi">हिन्दी</button>
+            </div>
+            <button type="button" class="speak-btn" id="btnSpeakInstruction" title="Play voice instruction for current step">
+              <span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>🔊</span>
+              <span data-i18n="speakBtn">Listen</span>
+            </button>
+          </div>
+
+          <!-- -------- STEP 1: Scan Passbook -------- -->
+          <div class="kiosk-panel active" id="step-1">
+            <div class="panel-header">
+              <span class="step-badge">STEP 1</span>
+              <h1 data-i18n="s1Title">Place Your Passbook Near the Barcode Scanner</h1>
+              <p data-i18n="s1Desc">Hold your passbook barcode in front of the scanner slot, type an account number, or tap a sample passbook below to test.</p>
+            </div>
+
+            <div class="step1-grid">
+              <!-- Animated Barcode Scanner Slot -->
+              <div class="scanner-box">
+                <div class="scanner-slot">
+                  <div class="scanner-beam"></div>
+                  <div class="scanner-reticle">
+                    <div class="barcode-lines" aria-hidden="true"></div>
+                    <span class="scanner-hint" data-i18n="s1Ready">READY TO SCAN</span>
+                  </div>
+                </div>
+                <div class="scanner-status-bar">
+                  <span class="dot pulse"></span>
+                  <span data-i18n="s1Listening">USB Barcode Scanner Listening · Press Enter after scan</span>
+                </div>
+
+                <form id="scanForm" class="scan-input-row" autocomplete="off">
+                  <input
+                    type="text"
+                    id="scanInput"
+                    class="kiosk-input"
+                    data-i18n-placeholder="s1Placeholder"
+                    placeholder="Enter Barcode (e.g. BC1234567890) or Account No"
+                    aria-label="Barcode or Account Number"
+                  />
+                  <button type="submit" class="btn btn-primary btn-lg" data-i18n="s1ScanBtn">Scan</button>
+                </form>
+                <div id="step1Error" class="inline-error hidden"></div>
+              </div>
+
+              <!-- Quick Demo Passbooks -->
+              <div class="passbook-tray">
+                <div class="tray-title">
+                  <span data-i18n="s1TrayTitle">Tap a Sample Passbook to Simulate Scan</span>
+                  <span class="tray-count" id="sampleCount">0 accounts</span>
+                </div>
+                <div id="samplePassbooks" class="passbook-list">
+                  <!-- Populated dynamically from /api/accounts -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- -------- STEP 2: Barcode Read / Account Found -------- -->
+          <div class="kiosk-panel" id="step-2">
+            <div class="panel-header">
+              <span class="step-badge">STEP 2</span>
+              <h1 data-i18n="s2Title">Barcode Scanner Read Successfully</h1>
+              <p data-i18n="s2Desc">Account information captured from your passbook barcode.</p>
+            </div>
+
+            <div class="scanner-found-visual">
+              <div class="scanner-slot found">
+                <div class="check-circle lg">
+                  <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <div class="found-banner" data-i18n="s2Found">Account Found</div>
+              </div>
+              <div class="scanned-code-chip" id="step2Code">BC1234567890</div>
+              <button class="btn btn-outline" id="step2SkipBtn" data-i18n="s2Continue">Continue →</button>
+            </div>
+          </div>
+
+          <!-- -------- STEP 3: Raspberry Pi Fetching Details -------- -->
+          <div class="kiosk-panel" id="step-3">
+            <div class="panel-header">
+              <span class="step-badge">STEP 3</span>
+              <h1 data-i18n="s3Title">Fetching Account Details...</h1>
+              <p data-i18n="s3Desc">Raspberry Pi 4 controller is retrieving your verified record from the database.</p>
+            </div>
+
+            <div class="pi-fetch-box">
+              <div class="pi-badge">
+                <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                  <path d="M22 14 C16 6, 26 2, 32 12 C38 2, 48 6, 42 14" fill="#16a34a" />
+                  <circle cx="32" cy="36" r="19" fill="#c51a4a" />
+                  <circle cx="25" cy="30" r="4" fill="#f8a5b9" opacity="0.55" />
+                  <circle cx="39" cy="30" r="4" fill="#f8a5b9" opacity="0.55" />
+                  <circle cx="32" cy="40" r="5" fill="#f8a5b9" opacity="0.55" />
+                  <circle cx="23" cy="44" r="3.5" fill="#f8a5b9" opacity="0.45" />
+                  <circle cx="41" cy="44" r="3.5" fill="#f8a5b9" opacity="0.45" />
+                </svg>
+                <div class="pi-label">Raspberry Pi 4 Controller</div>
+              </div>
+
+              <div class="fetching-pill">
+                <span class="spinner"></span>
+                <span data-i18n="s3Pill">Fetching Account Details...</span>
+              </div>
+
+              <div class="fetched-preview" id="step3Preview">
+                <div><span class="lbl">Holder</span><strong id="s3Name">—</strong></div>
+                <div><span class="lbl">Account No</span><strong id="s3AccNo">—</strong></div>
+                <div><span class="lbl">Branch</span><strong id="s3Branch">—</strong></div>
+                <div><span class="lbl">Type</span><strong id="s3Type">—</strong></div>
+              </div>
+
+              <button class="btn btn-outline" id="step3SkipBtn" data-i18n="s3Proceed">Proceed to Transaction →</button>
+            </div>
+          </div>
+
+          <!-- -------- STEP 4: Select Deposit or Withdrawal -------- -->
+          <div class="kiosk-panel" id="step-4">
+            <div class="account-strip">
+              <div class="acct-main">
+                <div class="acct-avatar" id="s4Avatar">A</div>
+                <div>
+                  <div class="acct-name" id="s4Holder">—</div>
+                  <div class="acct-meta">
+                    A/C: <strong id="s4AccNo">—</strong> ·
+                    <span id="s4Branch">—</span> ·
+                    IFSC: <strong id="s4Ifsc">—</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="acct-bal">
+                <span class="lbl" data-i18n="availBalance">Available Balance</span>
+                <strong id="s4Balance">₹ 0.00</strong>
+              </div>
+            </div>
+
+            <div class="touch-card">
+              <span class="step-badge">STEP 4</span>
+              <h1 data-i18n="s4Title">Select Transaction</h1>
+              <p data-i18n="s4Desc">Choose whether you would like to deposit cash or withdraw cash from this account.</p>
+
+              <div class="txn-buttons">
+                <button class="txn-btn txn-deposit" id="btnDeposit" type="button">
+                  <span class="txn-icon">↓</span>
+                  <span class="txn-title" data-i18n="s4Deposit">Deposit</span>
+                  <span class="txn-desc" data-i18n="s4DepositDesc">Add cash into account</span>
+                </button>
+                <button class="txn-btn txn-withdraw" id="btnWithdraw" type="button">
+                  <span class="txn-icon">↑</span>
+                  <span class="txn-title" data-i18n="s4Withdraw">Withdrawal</span>
+                  <span class="txn-desc" data-i18n="s4WithdrawDesc">Withdraw cash from account</span>
+                </button>
+              </div>
+
+              <div class="panel-actions">
+                <button class="btn btn-ghost" id="step4CancelBtn" data-i18n="s4Back">← Scan Another Passbook</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- -------- STEP 5: Enter Amount (Touch Keypad) -------- -->
+          <div class="kiosk-panel" id="step-5">
+            <div class="account-strip compact">
+              <div class="acct-main">
+                <span class="txn-pill" id="s5TxnPill">Deposit</span>
+                <div class="acct-meta">
+                  <strong id="s5Holder">—</strong> · A/C <strong id="s5AccNo">—</strong>
+                </div>
+              </div>
+              <div class="acct-bal">
+                <span class="lbl">Balance</span>
+                <strong id="s5Balance">₹ 0.00</strong>
+              </div>
+            </div>
+
+            <!-- DEPOSIT MODE: Cash Denomination Calculator (500 x 4 = 2000) -->
+            <div id="depositDenomWrap" class="denom-layout hidden">
+              <div class="denom-card">
+                <div class="denom-head">
+                  <div>
+                    <span class="step-badge">STEP 5 · DEPOSIT</span>
+                    <h1 data-i18n="s5DepTitle">Enter Cash Denomination</h1>
+                    <p data-i18n="s5DepDesc">Enter the number of notes for each denomination to auto-calculate the total deposit.</p>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnClearDenoms" data-i18n="s5ClearAll">Clear All</button>
+                </div>
+
+                <div class="denom-table">
+                  <div class="denom-row denom-header">
+                    <span data-i18n="s5NoteCol">Note (₹)</span>
+                    <span></span>
+                    <span style="text-align:center;" data-i18n="s5CountCol">Count</span>
+                    <span></span>
+                    <span style="text-align:right;" data-i18n="s5SubCol">Subtotal (₹)</span>
+                  </div>
+                  <div id="denomRows"></div>
+                </div>
+              </div>
+
+              <div class="denom-summary-col">
+                <div class="denom-total-card">
+                  <span class="lbl" data-i18n="s5TotalLabel">Total Deposit Amount</span>
+                  <div class="denom-grand-total" id="denomGrandTotal">₹ 0</div>
+                  <div class="denom-meta-row">
+                    <span data-i18n="s5TotalNotes">Total Notes</span>
+                    <strong id="denomTotalNotes">0</strong>
+                  </div>
+                  <div class="denom-words" id="denomWords">Enter note counts to calculate total</div>
+                </div>
+
+                <div id="denomError" class="inline-error hidden"></div>
+
+                <button type="button" class="btn btn-success btn-lg btn-block" id="btnDenomOk" data-i18n="s5OkDeposit">
+                  OK · Generate Challan
+                </button>
+                <div class="amount-footer-actions" style="margin-top:8px;">
+                  <button type="button" class="btn btn-ghost btn-block" id="denomBackBtn" data-i18n="s5ChangeType">← Change Type</button>
+                  <button type="button" class="btn btn-outline btn-block" id="denomCancelBtn" data-i18n="s5Cancel">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- WITHDRAWAL MODE: Numeric Touch Keypad -->
+            <div id="withdrawKeypadWrap" class="amount-layout">
+              <div class="amount-display-col">
+                <span class="step-badge">STEP 5</span>
+                <h1 data-i18n="s5WTitle">Enter Amount (₹)</h1>
+
+                <div class="amount-readout" id="amountReadout">
+                  <span class="currency">₹</span>
+                  <span id="amountText">0</span>
+                </div>
+                <div class="amount-words" id="amountWords">Enter an amount using the keypad or quick buttons</div>
+
+                <div class="quick-amounts">
+                  <button type="button" class="chip" data-amt="500">₹ 500</button>
+                  <button type="button" class="chip" data-amt="1000">₹ 1,000</button>
+                  <button type="button" class="chip" data-amt="2000">₹ 2,000</button>
+                  <button type="button" class="chip" data-amt="5000">₹ 5,000</button>
+                  <button type="button" class="chip" data-amt="10000">₹ 10,000</button>
+                </div>
+
+                <div id="step5Error" class="inline-error hidden"></div>
+
+                <div class="amount-footer-actions">
+                  <button type="button" class="btn btn-ghost" id="step5BackBtn" data-i18n="s5ChangeType">← Change Type</button>
+                  <button type="button" class="btn btn-outline" id="btnResetKiosk5" data-i18n="s5Cancel">Cancel</button>
+                </div>
+              </div>
+
+              <div class="keypad" aria-label="Touch numeric keypad">
+                <button type="button" class="key" data-key="1">1</button>
+                <button type="button" class="key" data-key="2">2</button>
+                <button type="button" class="key" data-key="3">3</button>
+                <button type="button" class="key" data-key="4">4</button>
+                <button type="button" class="key" data-key="5">5</button>
+                <button type="button" class="key" data-key="6">6</button>
+                <button type="button" class="key" data-key="7">7</button>
+                <button type="button" class="key" data-key="8">8</button>
+                <button type="button" class="key" data-key="9">9</button>
+                <button type="button" class="key key-util" data-key="clear">C</button>
+                <button type="button" class="key" data-key="0">0</button>
+                <button type="button" class="key key-util" data-key="back">⌫</button>
+                <button type="button" class="key key-ok" id="btnAmountOk">OK</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- -------- STEP 6: Challan Generated Successfully -------- -->
+          <div class="kiosk-panel" id="step-6">
+            <div class="generated-card">
+              <span class="step-badge">STEP 6</span>
+              <div class="check-circle xl">
+                <svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <h1 class="success-title" data-i18n="s6Title">Challan Generated Successfully!</h1>
+              <p data-i18n="s6Desc">Saved to database and queued for the thermal printer.</p>
+
+              <div class="gen-summary">
+                <div><span class="lbl">Challan No</span><strong id="s6ChallanNo">—</strong></div>
+                <div><span class="lbl">Transaction</span><strong id="s6Type">—</strong></div>
+                <div><span class="lbl">Amount</span><strong id="s6Amount">—</strong></div>
+                <div><span class="lbl">New Balance</span><strong id="s6NewBalance">—</strong></div>
+              </div>
+
+              <button class="btn btn-primary btn-lg" id="step6PrintBtn" data-i18n="s6PrintBtn">Print Challan →</button>
+            </div>
+          </div>
+
+          <!-- -------- STEP 7: Printed Thermal Receipt & Submit -------- -->
+          <div class="kiosk-panel" id="step-7">
+            <div class="panel-header no-print">
+              <span class="step-badge">STEP 7</span>
+              <h1 data-i18n="s7Title">Completed Challan Ready for Submission</h1>
+              <p data-i18n="s7Desc">Collect the printed thermal challan below and submit it at the bank counter.</p>
+            </div>
+
+            <div class="print-stage">
+              <!-- Thermal Printer Simulation Slot -->
+              <div class="printer-housing">
+                <div class="printer-slot-top no-print">
+                  <span class="printer-led"></span>
+                  <span>THERMAL PRINTER · 58mm</span>
+                </div>
+
+                <!-- Actual Printable Receipt Area -->
+                <div class="receipt-paper" id="printableReceipt">
+                  <div class="receipt-bank" id="rBankName">State Bank Self-Service</div>
+                  <div class="receipt-title" data-i18n="rBankChallan">Bank Challan</div>
+                  <div class="receipt-divider"></div>
+
+                  <div class="receipt-row"><span>Challan No</span><span id="rChallanNo">—</span></div>
+                  <div class="receipt-row"><span>Account No</span><span id="rAccNo">—</span></div>
+                  <div class="receipt-row"><span>Name</span><span id="rName">—</span></div>
+                  <div class="receipt-row"><span>Branch</span><span id="rBranch">—</span></div>
+                  <div class="receipt-row"><span>IFSC</span><span id="rIfsc">—</span></div>
+
+                  <div class="receipt-divider"></div>
+
+                  <div class="receipt-row"><span>Transaction</span><strong id="rType">—</strong></div>
+                  <div class="receipt-row receipt-amt"><span>Amount</span><strong id="rAmount">—</strong></div>
+                  <div class="receipt-words" id="rWords">—</div>
+
+                  <div id="rDenomSection" class="receipt-denom hidden">
+                    <div class="receipt-divider dashed"></div>
+                    <div class="receipt-denom-title" data-i18n="rDenomTitle">Cash Denomination</div>
+                    <div id="rDenomRows"></div>
+                    <div class="receipt-row receipt-denom-total">
+                      <span>Total Notes</span>
+                      <strong id="rDenomNotes">0</strong>
+                    </div>
+                  </div>
+
+                  <div class="receipt-row"><span>Date</span><span id="rDate">—</span></div>
+                  <div class="receipt-row"><span>Time</span><span id="rTime">—</span></div>
+
+                  <div class="receipt-divider"></div>
+                  <div class="receipt-row"><span>New Balance</span><strong id="rNewBalance">—</strong></div>
+                  <div class="receipt-divider dashed"></div>
+
+                  <div class="receipt-barcode" id="rBarcode"></div>
+                  <div class="receipt-thanks" data-i18n="rThankYou">Thank you!</div>
+                  <div class="receipt-foot">Automated Bank Challan Machine</div>
+                </div>
+              </div>
+
+              <!-- Submit Action Panel -->
+              <div class="submit-panel no-print">
+                <div class="submit-status-card" id="submitBadgeCard">
+                  <div class="check-circle md">
+                    <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <h2 id="submitTitle">Submit Challan to Bank</h2>
+                  <p id="submitDesc">Print your receipt and hand it to the bank teller counter to complete the transaction.</p>
+                </div>
+
+                <div class="printer-msg" id="printerFeedback"></div>
+
+                <div class="submit-buttons">
+                  <button type="button" class="btn btn-primary btn-lg btn-block" id="btnPrintReceipt" data-i18n="s7PrintReceipt">
+                    🖨 Print Challan Receipt
+                  </button>
+                  <button type="button" class="btn btn-success btn-lg btn-block" id="btnMarkSubmitted" data-i18n="s7ConfirmSubmit">
+                    ✓ Confirm Submitted to Bank
+                  </button>
+                  <button type="button" class="btn btn-outline btn-block" id="btnNewTransaction" data-i18n="s7NewTxn">
+                    + Start New Transaction
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= DEPOSIT DENOMINATION TOUCH NUMBER PAD MODAL ================= -->
+  <div id="denomKeypadModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="dkTitle">
+    <div class="dk-modal-box">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <span class="step-badge" id="dkNoteBadge">₹ 500</span>
+          <h3 id="dkTitle" style="margin-top:4px;">Enter Note Count</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="dkCloseBtn">✕</button>
+      </div>
+
+      <div class="dk-display">
+        <div class="dk-count" id="dkCountText">0</div>
+        <div class="dk-calc" id="dkCalcText">₹ 500 × 0 = ₹ 0</div>
+      </div>
+
+      <div class="dk-quick-row">
+        <button type="button" class="chip" data-dk-add="5">+5</button>
+        <button type="button" class="chip" data-dk-add="10">+10</button>
+        <button type="button" class="chip" data-dk-add="20">+20</button>
+        <button type="button" class="chip" data-dk-add="50">+50</button>
+        <button type="button" class="chip" data-dk-add="100">+100</button>
+      </div>
+
+      <div class="keypad dk-keypad">
+        <button type="button" class="key" data-dk-key="1">1</button>
+        <button type="button" class="key" data-dk-key="2">2</button>
+        <button type="button" class="key" data-dk-key="3">3</button>
+        <button type="button" class="key" data-dk-key="4">4</button>
+        <button type="button" class="key" data-dk-key="5">5</button>
+        <button type="button" class="key" data-dk-key="6">6</button>
+        <button type="button" class="key" data-dk-key="7">7</button>
+        <button type="button" class="key" data-dk-key="8">8</button>
+        <button type="button" class="key" data-dk-key="9">9</button>
+        <button type="button" class="key key-util" data-dk-key="clear">C</button>
+        <button type="button" class="key" data-dk-key="0">0</button>
+        <button type="button" class="key key-util" data-dk-key="back">⌫</button>
+        <button type="button" class="key key-ok" id="dkDoneBtn">OK · Set Count</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/i18n-voice.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

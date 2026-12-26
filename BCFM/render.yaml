@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: bank-challan-filling-machine
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn backend.app:app --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: DB_ENGINE
+        value: sqlite
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_DEFAULT_USER
+        value: admin
+      - key: ADMIN_DEFAULT_PASSWORD
+        sync: false
+      - key: BANK_NAME
+        value: State Bank Self-Service
